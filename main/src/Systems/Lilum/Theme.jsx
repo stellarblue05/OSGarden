@@ -5,7 +5,8 @@ export const useLilumTheme = () => {
   return useContext(LilumThemeContext);
 };
 
-export default function lilumTheme(dark, themeStyle) {
+export default function lilumTheme(dark, themeStyle, customTheme, list) {
+  //Preset Theme
   const theme = {
     1: {
       id: 1,
@@ -33,6 +34,7 @@ export default function lilumTheme(dark, themeStyle) {
       },
     },
     2: {
+      id: 2,
       dark: {
         bg: "#5591cecc",
         fbg: "#5591ce",
@@ -57,6 +59,7 @@ export default function lilumTheme(dark, themeStyle) {
       },
     },
     3: {
+      id: 3,
       dark: {
         bg: "#1E1E2ECC",
         fbg: "#1E1E2E",
@@ -70,7 +73,7 @@ export default function lilumTheme(dark, themeStyle) {
       },
       light: {
         bg: "#EFF1FACC",
-        fbg: "#EFF1F A",
+        fbg: "#EFF1FA",
         pri: "#DCE0E8",
         sec: "#CCD0DA",
         panel: "#FFFFFF",
@@ -107,6 +110,20 @@ export default function lilumTheme(dark, themeStyle) {
       },
     },
   };
+
+  //IDK not mine
+  if (list) {
+    return [...Object.values(theme), ...(customTheme ? [customTheme] : [])];
+  }
+
+  //Custom theme
+  if (themeStyle === "custom" && customTheme) {
+    return {
+      ...customTheme[dark ? "dark" : "light"],
+      dark,
+    };
+  }
+
   const selectedTheme = theme[themeStyle] ?? theme[1];
 
   return {

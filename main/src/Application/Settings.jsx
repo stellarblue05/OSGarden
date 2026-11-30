@@ -16,10 +16,68 @@ const Settings = (props) => {
     wallpaperId,
     setWallpaper,
     wallpaperList,
+    customTheme,
+    setCustomTheme,
+    themeList,
   } = useLilum();
   const { handleUserImageUpload } = useGlobal();
-  console.log(wallpaperList);
   //The object sent to Pop-up is optional Execpt {...props}
+
+  //Long ass name
+  function UpdateThemeByOriginalThem(fbg, pri, sec, text, color) {
+    const OGTheme =
+      themeList.find((e) => e.id === themeStyle) ??
+      themeList.find((e) => e.id === 1);
+
+    if (!OGTheme) return;
+
+    if (dark) {
+      setCustomTheme((prev) => {
+        const base = prev ?? {
+          id: "custom",
+          dark: { ...OGTheme.dark },
+          light: { ...OGTheme.light },
+        };
+
+        return {
+          ...base,
+          dark: {
+            ...base.dark,
+            bg: fbg ? `${fbg}99` : base.dark.bg,
+            fbg: fbg ?? base.dark.fbg,
+            pri: pri ?? base.dark.pri,
+            sec: sec ?? base.dark.sec,
+            text: text ?? base.dark.text,
+            color: color ?? base.dark.color,
+          },
+        };
+      });
+    } else {
+      setCustomTheme((prev) => {
+        const base = prev ?? {
+          id: "custom",
+          dark: { ...OGTheme.dark },
+          light: { ...OGTheme.light },
+        };
+
+        return {
+          ...base,
+          light: {
+            ...base.light,
+            bg: fbg ? `${fbg}99` : base.light.bg,
+            fbg: fbg ?? base.light.fbg,
+            pri: pri ?? base.light.pri,
+            sec: sec ?? base.light.sec,
+            text: text ?? base.light.text,
+            color: color ?? base.light.color,
+          },
+        };
+      });
+    }
+
+    setThemeStyle("custom");
+  }
+
   return (
     <PopUp
       title="Settings"
@@ -34,16 +92,77 @@ const Settings = (props) => {
     >
       <div className="h-full p-1 poppins" style={{ color: theme.text }}>
         <div className="flex flex-col">
-          <div className="flex gap-1 [&>div]:rounded-full [&>div]:h-5 [&>div]:w-5">
-            <div style={{ backgroundColor: theme.pri }}></div>
-            <div style={{ backgroundColor: theme.sec }}></div>
-            <div style={{ backgroundColor: theme.fbg }}></div>
-            <div style={{ backgroundColor: theme.text }}></div>
-            <div style={{ backgroundColor: theme.color }}></div>{" "}
+          <div className="flex gap-1 [&>input]:ease-in [&>input]:appearance-none [&>input]:border-0 [&>input]:outline-none [&>input]:p-0 [&>input]:rounded-full [&>input]:size-5 [&>input]:transition-transform [&>input]:duration-150   [&>input:hover]:scale-113 [&>input::-moz-color-swatch]:border-0 [&>input::-moz-color-swatch]:rounded-full [&>input::-moz-focus-inner]:border-0">
+            <input
+              type="color"
+              value={theme.pri}
+              onChange={(e) =>
+                UpdateThemeByOriginalThem(
+                  null,
+                  e.target.value,
+                  null,
+                  null,
+                  null,
+                )
+              }
+            />
+            <input
+              type="color"
+              value={theme.sec}
+              onChange={(e) =>
+                UpdateThemeByOriginalThem(
+                  null,
+                  null,
+                  e.target.value,
+                  null,
+                  null,
+                )
+              }
+            />
+            <input
+              type="color"
+              value={theme.fbg}
+              onChange={(e) =>
+                UpdateThemeByOriginalThem(
+                  e.target.value,
+                  null,
+                  null,
+                  null,
+                  null,
+                )
+              }
+            />
+            <input
+              type="color"
+              value={theme.text}
+              onChange={(e) =>
+                UpdateThemeByOriginalThem(
+                  null,
+                  null,
+                  null,
+                  e.target.value,
+                  null,
+                )
+              }
+            />
+            <input
+              type="color"
+              value={theme.color}
+              onChange={(e) =>
+                UpdateThemeByOriginalThem(
+                  null,
+                  null,
+                  null,
+                  null,
+                  e.target.value,
+                )
+              }
+            />
           </div>
+
           <p className="poppins font-bold">Theme:</p>
-          <div className="w-full overflow-x-auto ">
-            <div className="flex gap-3 w-max p-2">
+          <div className="w-full overflow-x-auto">
+            <div className="w-full overflow-x-auto flex gap-3 w-max p-2">
               {themeShowcase.map((item) => (
                 <button
                   key={item.id}
@@ -81,9 +200,77 @@ const Settings = (props) => {
                   </span>
                 </button>
               ))}
+              {customTheme && (
+                <button
+                  onClick={() => setThemeStyle("custom")}
+                  style={{
+                    borderColor:
+                      themeStyle === "custom" ? theme.color : "transparent",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (themeStyle !== "custom")
+                      e.currentTarget.style.borderColor = `${theme.color}80`;
+                  }}
+                  onMouseLeave={(e) => {
+                    if (themeStyle !== "custom")
+                      e.currentTarget.style.borderColor = "transparent";
+                  }}
+                  className="
+    relative w-40 h-24 group overflow-hidden rounded-lg
+    border-2 transition-all duration-175 hover:scale-105
+  "
+                >
+                  <div className="flex w-full h-full">
+                    <div
+                      className="flex-1"
+                      style={{
+                        background: customTheme?.[dark ? "dark" : "light"]?.bg,
+                      }}
+                    />
+                    <div
+                      className="flex-1"
+                      style={{
+                        background: customTheme?.[dark ? "dark" : "light"]?.fbg,
+                      }}
+                    />
+                    <div
+                      className="flex-1"
+                      style={{
+                        background: customTheme?.[dark ? "dark" : "light"]?.pri,
+                      }}
+                    />
+                    <div
+                      className="flex-1"
+                      style={{
+                        background: customTheme?.[dark ? "dark" : "light"]?.sec,
+                      }}
+                    />
+                    <div
+                      className="flex-1"
+                      style={{
+                        background:
+                          customTheme?.[dark ? "dark" : "light"]?.color,
+                      }}
+                    />
+                  </div>
+
+                  <span
+                    className="
+      opacity-0 translate-y-3
+      group-hover:opacity-100
+      group-hover:translate-y-0
+      transition-all duration-255 ease-in-out
+      absolute bottom-0 inset-x-0
+      bg-black/13 backdrop-blur-xl backdrop-saturate-150
+      text-white text-xs p-2 text-left
+    "
+                  >
+                    Custom
+                  </span>
+                </button>
+              )}
             </div>
           </div>
-
           <p>
             <b>Mode:</b>
           </p>

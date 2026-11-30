@@ -117,8 +117,16 @@ export function LilumProvider({ children }) {
   //Theme
   const [dark, setDark] = useState(true);
   const [themeStyle, setThemeStyle] = useState(1);
-  const theme = lilumTheme(dark, themeStyle);
+
+  //Custom theme
+  const [customTheme, setCustomTheme] = useState(null);
+  const theme = lilumTheme(dark, themeStyle, customTheme, null);
   const themeShowcase = [
+    /*{
+      id: 0,
+      name: "Custom",
+      image: `${import.meta.env.BASE_URL}showcase/custom.png`,
+    },*/
     {
       id: 1,
       name: "Lilium",
@@ -140,6 +148,7 @@ export function LilumProvider({ children }) {
       image: `${import.meta.env.BASE_URL}showcase/commonnet.png`,
     },
   ];
+  const themeList = lilumTheme(null, null, null, true);
 
   const [wallpaperId, setWallpaper] = useState(1);
 
@@ -166,6 +175,10 @@ export function LilumProvider({ children }) {
         themeStyle,
         setThemeStyle,
 
+        customTheme,
+        setCustomTheme,
+
+        themeList,
         themeShowcase,
 
         wallpaper,
