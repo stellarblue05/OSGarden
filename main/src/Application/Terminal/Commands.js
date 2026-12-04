@@ -24,45 +24,43 @@ export function runCommand({
   }
 
   function createFile(name, content = "") {
-  name = name.trim();
-  if (!name) return "missing file name";
+    name = name.trim();
+    if (!name) return "missing file name";
 
-  const dir = getDir();
+    const dir = getDir();
 
-  if (!dir) return "Folder not found";
-  if (dir.children?.[name]) return `${name}: already exists`;
+    if (!dir) return "Folder not found";
+    if (dir.children?.[name]) return `${name}: already exists`;
 
-  const forbidden = ["<", ">", ":", '"', "/", "\\", "|", "?", "*"];
+    const forbidden = ["<", ">", ":", '"', "/", "\\", "|", "?", "*"];
 
-  if (forbidden.some((char) => name.includes(char))) {
-    return "filename contains invalid characters";
+    if (forbidden.some((char) => name.includes(char))) {
+      return "filename contains invalid characters";
+    }
+
+    const parts = name.split(".");
+    const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
+    const fileName = parts.length ? parts.join(".") : name;
+    const kind = getExtType(ext, content);
+
+    const newStorage = structuredClone(storage);
+    let newFile = newStorage;
+
+    for (const part of currentPath) {
+      newFile = newFile.children[part];
+    }
+
+    newFile.children[name] = {
+      ext,
+      name: `${fileName}${ext ? "." : ""}${ext}`,
+      type: "file",
+      kind,
+      content,
+    };
+
+    setStorage(newStorage);
+    return true;
   }
-
-  const parts = name.split(".");
-  const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
-  const fileName = parts.length ? parts.join(".") : name;
-  const kind = getExtType(ext, content)
-
-  const newStorage = structuredClone(storage);
-  let newFile = newStorage;
-  
-
-  for (const part of currentPath) {
-    newFile = newFile.children[part];
-  }
-
-  newFile.children[name] = {
-    ext,
-    name: `${fileName}${ext ? "." : ""}${ext}`,
-    type: "file",
-    kind,
-    content,
-  };
-
-  setStorage(newStorage);
-  return true;
-}
-
 
   function getExtType(ext, content) {
     let type;
@@ -83,30 +81,30 @@ export function runCommand({
   }
 
   function getFileType(ext, content) {
-  ext = String(ext || "").toLowerCase();
+    ext = String(ext || "").toLowerCase();
 
-  if (!content) return "empty";
+    if (!content) return "empty";
 
-  switch (ext) {
-    case "":
-    case "txt":
-      if (/[^\x00-\x7f]/.test(content)) {
-        return "Unicode text, UTF-8 text";
-      }
+    switch (ext) {
+      case "":
+      case "txt":
+        if (/[^\x00-\x7f]/.test(content)) {
+          return "Unicode text, UTF-8 text";
+        }
 
-      return "ASCII text";
+        return "ASCII text";
 
-    case "png":
-      return "PNG image data, 8-bit/color RGB";
+      case "png":
+        return "PNG image data, 8-bit/color RGB";
 
-    case "jpg":
-    case "jpeg":
-      return "JPEG image data";
+      case "jpg":
+      case "jpeg":
+        return "JPEG image data";
 
-    default:
-      return "data";
+      default:
+        return "data";
+    }
   }
-}
 
   function getColor(hex) {
     hex = String(hex).toUpperCase();
@@ -150,8 +148,8 @@ export function runCommand({
     }
   }
 
-  const dir = getDir()
-  if (!dir) return  "Folder not found"
+  const dir = getDir();
+  if (!dir) return "Folder not found";
 
   switch (command) {
     case "":
@@ -217,8 +215,6 @@ export function runCommand({
     case "rmdir": {
       if (!target) return "rmdir: missing folder name";
 
-
-
       if (!dir.children?.[target]) return `rmdir: ${target}: not found`;
 
       if (dir.children[target].type !== "folder")
@@ -237,31 +233,30 @@ export function runCommand({
       return "";
     }
 
-    case "rm" : {
+    case "rm": {
       if (!target) return "rm: missing file name";
 
       const dir = getDir();
-      const item = dir.children?.[target]
-      if (!item) return `rm: ${target} not found`
+      const item = dir.children?.[target];
+      if (!item) return `rm: ${target} not found`;
       if (dir.children[target].type === "folder")
         return `rm: ${target} is a folder use [rmdir] instead`;
 
-      const newStorage = structuredClone(storage)
+      const newStorage = structuredClone(storage);
 
-      let newDir = newStorage
+      let newDir = newStorage;
 
       for (const part of currentPath) {
-         newDir = newDir.children[part];
+        newDir = newDir.children[part];
       }
 
-      delete newDir.children[target]
-      setStorage(newStorage)
-      return ""
+      delete newDir.children[target];
+      setStorage(newStorage);
+      return "";
     }
 
     case "file": {
       if (!target) return "file: missing file name";
-
 
       const item = dir.children?.[target];
       if (!item) return `file: ${target}: not found`;
@@ -270,7 +265,6 @@ export function runCommand({
         return `${target}: directory`;
       }
 
-      
       const type = getFileType(item.ext, item.content);
 
       return `${target}: ${type}`;
@@ -334,9 +328,9 @@ export function runCommand({
       }
 
       return e || true;
-    } case "cat": {
+    }
+    case "cat": {
       if (!target) return "file: missing file name";
-
 
       const item = dir.children?.[target];
       if (!item) return `file: ${target}: not found`;
@@ -345,12 +339,8 @@ export function runCommand({
         return `${target}: is a directory`;
       }
 
-
-      return item.content
-
+      return item.content;
     }
-
-
     default:
       return `${command}: command not found`;
   }

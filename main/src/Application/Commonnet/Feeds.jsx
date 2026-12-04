@@ -3,7 +3,15 @@ import React, { useState, useMemo, useEffect } from "react";
 import Gallery from "./Gallery.jsx";
 import Post from "./Post.jsx";
 
-const Feeds = ({ CNtheme, setPage, Users, Posts, CNprofile, profile }) => {
+const Feeds = ({
+  CNtheme,
+  setPage,
+  Users,
+  Posts,
+  CNprofile,
+  profile,
+  setCNprofile,
+}) => {
   const selfPost = CNprofile?.posts || [];
 
   const shuffled = useMemo(() => {
@@ -76,6 +84,7 @@ const Feeds = ({ CNtheme, setPage, Users, Posts, CNprofile, profile }) => {
             CNprofile={CNprofile}
             profile={profile}
             shuffled={shuffled}
+            setCNprofile={setCNprofile}
           />
         ))}
       </div>

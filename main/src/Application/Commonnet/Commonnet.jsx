@@ -75,6 +75,9 @@ const Commonnet = (props) => {
             onBack={() => setPage({ type: "feed" })}
             Users={Users}
             setPage={setPage}
+            profile={profile}
+            CNprofile={CNprofile}
+            setCNprofile={setCNprofile}
           />
         );
       case "self":
@@ -109,6 +112,7 @@ const Commonnet = (props) => {
             Posts={Posts}
             theme={theme}
             CNprofile={CNprofile}
+            setCNprofile={setCNprofile}
           />
         );
     }

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 
-export default function Comment({ c, Users, CNtheme, onError }) {
-  const cuser = Users.find((u) => u.id === c.uid);
+export default function Comment({ c, Users, userProfile, CNtheme, onError }) {
+  const cuser =
+    c.uid === "user" ? userProfile : Users.find((u) => u.id === c.uid);
 
   const [clike, setClike] = useState(false);
   const [readMore, setReadMore] = useState(false);

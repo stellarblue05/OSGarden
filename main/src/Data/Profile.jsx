@@ -24,6 +24,7 @@ export function ProfileProvider({ children }) {
         ty: "self",
         col: "#F7CAC9",
         posts: [],
+        comments: [],
       },
     },
   });

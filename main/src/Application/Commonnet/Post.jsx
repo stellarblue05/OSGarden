@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Gallery from "./Gallery.jsx";
 import Comment from "./Comment.jsx";
 
@@ -9,22 +9,35 @@ export default function Post({
   setPage,
   style,
   CNprofile,
+  setCNprofile,
   profile,
 }) {
+  const commentRef = useRef(null);
   let randomNum = Math.floor(Math.random() * 1000000);
+  const userProfile = {
+    id: "user",
+    n: CNprofile.name,
+    un: CNprofile.username,
+    bio: CNprofile.bio,
+    pfp: CNprofile.pfp,
+    fer: CNprofile.fer,
+    ing: CNprofile.ing,
+    loc: profile.location,
+  };
+  const placeholderSplash = useMemo(() => {
+    const splashes = [
+      `What do you think about ${post.name}?`,
+      "Please comment on this post",
+      "Feels like commenting?",
+      "Please be kind :-)",
+      ":3",
+    ];
 
+    return splashes[Math.floor(Math.random() * splashes.length)];
+  }, [post.id]);
   const user = useMemo(() => {
     if (post.uid === "user") {
-      return {
-        id: "user",
-        n: CNprofile.name,
-        un: CNprofile.username,
-        bio: CNprofile.bio,
-        pfp: CNprofile.pfp,
-        fer: CNprofile.fer,
-        ing: CNprofile.ing,
-        loc: profile.location,
-      };
+      return userProfile;
     }
 
     return (
@@ -41,6 +54,37 @@ export default function Post({
     );
   }, [Users, post.uid, CNprofile, profile]);
 
+  const shuffledComments = useMemo(() => {
+    const postComments = Array.isArray(post?.com) ? post.com : [];
+    const profileComments = (CNprofile?.comments ?? []).filter(
+      (comment) => comment.pid === post.id,
+    );
+
+    return [...postComments, ...profileComments].sort(
+      (a, b) => new Date(b.l) - new Date(a.l),
+    );
+  }, [post?.com, CNprofile?.comments, post.id]);
+
+  function onComment() {
+    if (!commentRef.current.value.trim()) return;
+
+    setCNprofile((prev) => ({
+      ...prev,
+      comments: [
+        ...prev.comments,
+        {
+          id: randomNum,
+          uid: "user",
+          c: commentRef.current.value,
+          l: 0,
+          t: new Date("2026-06-01T12:00:00Z"),
+          pid: post.id,
+        },
+      ],
+    }));
+    commentRef.current.value = "";
+  }
+
   const [like, setLike] = useState(false);
   const [dislike, setDislike] = useState(false);
 
@@ -56,7 +100,11 @@ export default function Post({
 
   const profileClick = () => {
     if (user?.un) {
-      setPage({ type: "profile", userId: user.id });
+      setPage(
+        user.id === "user"
+          ? { type: "self" }
+          : { type: "profile", userId: user.id },
+      );
     }
   };
 
@@ -169,15 +217,45 @@ export default function Post({
         </p>
       </div>
       <hr className="opacity-[20%]" />
-      {post.com?.map((c) => (
+      {shuffledComments.map((c) => (
         <Comment
           c={c}
           Users={Users}
           key={c.id}
           CNtheme={CNtheme}
           onError={onError}
+          userProfile={userProfile}
         />
       ))}
+      <hr className="opacity-[20%]" />
+      <div className="flex relative  h-10 gap-2 items-center">
+        <input
+          type="text"
+          className="w-[87%] h-7 text-sm ml-2 px-2 rounded-xl transition border-transparent outline-none"
+          ref={commentRef}
+          onFocus={(e) => {
+            e.currentTarget.style.border = `1px solid ${CNtheme.yellow}ca`;
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.borderColor = "";
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onComment();
+            }
+          }}
+          placeholder={placeholderSplash}
+        />
+        <button type="button" onClick={onComment} aria-label="Send comment">
+          <span
+            className="material-symbols-outlined absolute bottom-2 mr-1"
+            style={{ color: `${CNtheme.yellow}ca ` }}
+          >
+            send
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

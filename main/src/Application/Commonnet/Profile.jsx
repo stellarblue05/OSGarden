@@ -8,27 +8,28 @@ export default function ({
   Posts,
   theme,
   setPage,
+  profile,
+  CNprofile,
+  setCNprofile,
 }) {
-  if (userId === "user") {
-    setPage({ type: "self" });
-  }
-
   const user = Users.find((u) => u.id === userId);
 
-  if (!user) {
-    return <div>User not found</div>;
-  }
-
-  const userPosts = Posts.filter((e) => {
-    return e?.uid == userId;
-  });
-
   useEffect(() => {
+    if (userId === "user") {
+      setPage({ type: "self" });
+      return;
+    }
+
     const popupBody = document.querySelector(".lilum-scroll");
     if (popupBody) {
       popupBody.scrollTop = 0;
     }
-  }, [userId]);
+  }, [userId, setPage]);
+
+  if (userId === "user") return null;
+  if (!user) return <div>User not found</div>;
+
+  const userPosts = Posts.filter((e) => e?.uid === userId);
 
   const date = new Date(user.t || "2020-01-01T08:00:00");
   const year = date.getFullYear();
@@ -128,6 +129,10 @@ export default function ({
               post={post}
               Users={Users}
               CNtheme={CNtheme}
+              profile={profile}
+              CNprofile={CNprofile}
+              setCNprofile={setCNprofile}
+              setPage={setPage}
               style={{
                 width: "100%",
                 margin: "0",
