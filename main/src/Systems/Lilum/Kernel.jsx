@@ -8,6 +8,7 @@ import Commonnet from "../../Application/Commonnet/Commonnet.jsx";
 import Example from "../../Application/EXAMPLE.jsx";
 import Terminal from "../../Application/Terminal/Terminal.jsx";
 import Settings from "../../Application/Settings.jsx";
+import Music from "../../Application/Music.jsx";
 
 import FileViewer from "../../Application/FileViewer.jsx";
 import Wallpaper from "./Wallpaper.js";
@@ -15,6 +16,7 @@ export const components = {
   ThisPC,
   Notes,
   Settings,
+  Music,
   Commonnet,
   Example,
   Terminal,
@@ -53,6 +55,14 @@ const initialStorage = {
                   component: "Settings",
                   iconType: "gIcon",
                   icon: "settings",
+                  type: "app",
+                },
+                music: {
+                  id: 7,
+                  title: "Music",
+                  component: "Music",
+                  iconType: "gIcon",
+                  icon: "music_note",
                   type: "app",
                 },
                 notes: {
